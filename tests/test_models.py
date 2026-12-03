@@ -163,7 +163,7 @@ def test_no_nan_inf_representative_inputs():
 
 def test_invalid_configs_rejected():
     with pytest.raises(ValueError):
-        build_model(architecture="transformer", strategy="direct", input_size=4)
+        build_model(architecture="unknown_model", strategy="direct", input_size=4)
     with pytest.raises(ValueError):
         build_model(architecture="lstm", strategy="beam", input_size=4)
     with pytest.raises(ValueError):

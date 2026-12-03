@@ -25,7 +25,7 @@ from src.training.trainer import train_run  # noqa: E402
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Train one TC forecasting model.")
-    ap.add_argument("--model", required=True, choices=["rnn", "gru", "lstm"])
+    ap.add_argument("--model", required=True, choices=["rnn", "gru", "lstm", "transformer"])
     ap.add_argument("--strategy", required=True, choices=["direct", "recursive"])
     ap.add_argument("--feature", default="C", choices=["A", "B", "C"])
     ap.add_argument("--config", default="configs/training.yaml")
