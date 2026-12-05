@@ -60,11 +60,6 @@ def build_model(
         )
 
     if arch == "transformer":
-        if strat != "direct":
-            raise ValueError(
-                "Transformer currently supports only the direct strategy"
-            )
-
         backbone = TransformerBackbone(
             input_size=input_size,
             hidden_size=hidden_size,
