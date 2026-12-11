@@ -122,3 +122,16 @@ Hurricane-Prediction/
 ADE ~245–250 km, FDE (+48h) ~479–505 km cho cả 6 models (baseline "đứng yên":
 ADE 538 km). Recursive tốt hơn ở +6h (~38 vs ~45 km), direct nhỉnh hơn ở +48h.
 Chi tiết: [`experiments/report.md`](experiments/report.md).
+
+## 7. Demo trực quan hoá (offline)
+
+Web demo (Vite + React + MapLibre + deck.gl) trực quan hoá đường đi thực tế và
+dự báo của 7 model trên 6 cơn bão test:
+
+```bash
+python scripts/export_demo_data.py   # sinh demo/public/data/storms.json
+cd demo && npm install
+npm run dev        # hoặc: npm run build && npm run preview
+```
+
+Xem hướng dẫn chi tiết tại [`demo/README.md`](demo/README.md).

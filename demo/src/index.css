@@ -1,0 +1,47 @@
+@import 'tailwindcss';
+
+:root {
+  --bg: #0a0e1a;
+  --panel: #111726;
+  --panel-2: #161e31;
+  --border: #24304a;
+  --text: #e6ebf5;
+  --muted: #8b97ad;
+  --accent: #38bdf8;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* thin dark scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: #2a3550;
+  border-radius: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* maplibre popup / control theming */
+.maplibregl-ctrl-attrib {
+  background: rgba(10, 14, 26, 0.7) !important;
+  color: #55617a !important;
+}
+.maplibregl-ctrl-attrib a {
+  color: #6b7894 !important;
+}
