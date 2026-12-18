@@ -1,83 +1,297 @@
-# Evaluation Metrics — Trajectory Forecasting (Task 4)
+# Evaluation Metrics for Tropical Cyclone Trajectory Forecasting
 
-Code: `src/evaluation/{metrics,evaluator,analysis}.py` · geometry:
-`src/data/geometry.py::haversine_distance_km` · tests: `tests/test_metrics.py`
-(16 passed, synthetic data only). No training loop, no model fitting.
+## 1. Overview
 
-## 1. Why Haversine
+This project evaluates the geographical accuracy of tropical
+cyclone trajectory predictions.
 
-Storm positions are points on a sphere, so Euclidean MSE over latitude/longitude
-degrees is physically meaningless (a degree of longitude shrinks to zero at the
-poles, and the ±180° meridian wraps). The Haversine great-circle distance gives
-the shortest surface path in kilometres, is symmetric, handles the antimeridian
-by wrapping Δlon to [−180°, 180°), and is numerically stabilized by clipping the
-`a` term to [0, 1]. We use the explicit spherical mean radius **R = 6371.0088 km**
-(documented constant, shared with the preprocessing fallback) so every reported
-error is exactly reproducible from the formula below — no ellipsoid dependence.
+The evaluation includes 24 configurations based on:
+
+- Four architectures: RNN, GRU, LSTM and Transformer.
+- Two forecasting strategies: Direct and Recursive.
+- Three feature settings: A, B and C.
+
+All configurations are evaluated using the same 2,207 test
+windows from 98 tropical cyclones during 2021–2024.
+
+## 2. Haversine Distance
+
+The Haversine distance is used to measure the geographical
+error between predicted and observed cyclone positions.
+
+Unlike Euclidean distance calculated directly from latitude
+and longitude, the Haversine formula considers the curvature
+of the Earth.
+
+The distance is calculated as follows:
 
 ```text
-a = sin²(Δφ/2) + cos φ1 · cos φ2 · sin²(Δλ/2);  d = 2R · asin(√clip(a, 0, 1))
+a = sin²(Δφ/2) + cos(φ1) × cos(φ2) × sin²(Δλ/2)
+
+d = 2R × arcsin(sqrt(clip(a, 0, 1)))
 ```
 
-`src/data/geometry.py` already contained this verified core (`_haversine_inverse`,
-also cross-checked against `pyproj.Geod` in Task 2 tests); Task 4 exposes it as
-`haversine_distance_km` rather than duplicating the implementation.
+Where:
 
-## 2. Metric definitions (H = 8 steps, d(i,k) = Haversine km)
+- φ1 and φ2 are latitudes in radians.
+- Δφ is the latitude difference.
+- Δλ is the longitude difference.
+- R is the mean Earth radius (6371.0088 km).
+- d is the geographical distance in kilometres.
 
-| Metric | Formula | Reported as |
-|---|---|---|
-| MTE(k) | `mean_i d(i,k)` | +6h (k=0), +12h (k=1), +24h (k=3), +48h (k=7); full 8-step curve kept |
-| ADE | `mean over all N·H (i,k)` | single value over **all 8 steps** |
-| FDE | `mean_i d(i,H)` | single value; **equals MTE(+48h)** on identical samples (tested) |
-| Median / P90 by horizon | robust counterparts of MTE | same four horizons |
+Longitude differences are wrapped to handle geographical
+coordinate boundaries correctly.
 
-MTE answers "typical error *at* a lead time" (bias/variance per horizon); ADE
-summarizes whole-trajectory quality in one number (uses all 8 steps, not just the
-four report horizons, so mid-range skill counts); FDE isolates endpoint skill at
-+48h, the hardest horizon.
+## 3. Forecast Horizons
 
-## 3. Aggregation: per-window (primary) vs per-storm
+Each model predicts eight future cyclone positions at
+six-hour intervals.
 
-Primary convention averages over **forecast windows** (each sliding window is one
-sample; storms with long tracks contribute more windows). Because overlapping
-windows from one storm are correlated, `per_storm` summaries (mean window-ADE per
-storm + window counts) are returned alongside, so downstream analysis can
-re-weight or stratify by storm instead of letting a few long-lived storms
-dominate. Every aggregate reports its contributing sample count (`n`, `n_by_horizon`).
+| Forecast Step | Lead Time |
+|---|---|
+| Step 1 | +6h |
+| Step 2 | +12h |
+| Step 3 | +18h |
+| Step 4 | +24h |
+| Step 5 | +30h |
+| Step 6 | +36h |
+| Step 7 | +42h |
+| Step 8 | +48h |
 
-## 4. Invalid predictions
+All eight horizons are retained during evaluation.
 
-Invalid entries are handled only via an explicit boolean `valid_mask [N, H]`:
-masked entries are excluded and the reduced counts reported. NaN/inf inputs
-*without* a mask, NaNs *inside* the mask, out-of-range latitudes, and shape
-mismatches all raise `ValueError` — nothing is silently ignored and the
-evaluation population can never change unnoticed between models.
+The main experimental tables report the +6h, +12h,
++24h and +48h forecasting errors.
 
-## 5. Consistent model comparison
+## 4. Main Evaluation Metrics
 
-`evaluate_trajectories(predictions[N,8,2], targets[N,8,2], storm_ids, sample_ids,
-init_times?)` works identically for all six RNN/GRU/LSTM × recursive/direct
-baselines (it is decoupled from architectures). `assert_consistent_samples`
-requires identical sample IDs in identical order before any comparison and
-rejects duplicates — different populations or shuffled rows raise instead of
-producing misleading deltas.
+Let N represent the number of forecast windows, H represent
+the number of forecast steps, and d(i,k) represent the Haversine
+error of sample i at forecast step k.
 
-## 6. Error analysis support (`analysis.py`)
+### 4.1 Mean Track Error (MTE)
 
-`per_sample_frame` flattens a result to per-sample `[N, H]` errors + ADE with
-identifiers for downstream joins; `group_evaluate(errors, groups)` recomputes
-ADE/FDE/MTE per caller-supplied label (e.g. straight vs turning tracks, defined
-in the experiment stage from history available at initialization). The module
-imposes **no thresholds** — grouping logic lives with the experiments.
+MTE measures the average geographical error at a specific
+forecast horizon.
 
-## 7. Verification
+```text
+MTE(k) = (1/N) × sum_i d(i,k)
+```
 
-`tests/test_metrics.py` covers: zero self-distance; 1° latitude ≈ 111.195 km;
-antimeridian equivalence across lon conventions; symmetry; km (not degree) scale;
-ADE = 50 / FDE = 95 on the manual `[20, 35, 50, 95]` example; FDE ≡ last-step MTE;
-horizon indexing (error injected only at step 8 surfaces solely at +48h); batch
-sizes 1/7/64; six mismatch/duplicate/order rejections; tiny-distance and
-near-antipodal (≈πR) stability. Sanity on real validation data (naive persistence
-baseline, N=2499): MTE 121 → 952 km across horizons, ADE 538 km — monotone
-degradation as expected.
+This metric describes forecasting performance at different
+lead times.
+
+### 4.2 Average Displacement Error (ADE)
+
+ADE measures the average geographical error across all
+samples and forecast steps.
+
+```text
+ADE = (1/(N × H)) × sum_i sum_k d(i,k)
+```
+
+In this project, H = 8.
+
+ADE provides an overall measurement of trajectory forecasting
+performance and is used for validation-based checkpoint selection.
+
+### 4.3 Final Displacement Error (FDE)
+
+FDE measures the average geographical error at the final
+forecast step.
+
+```text
+FDE = (1/N) × sum_i d(i,H)
+```
+
+Since the maximum prediction horizon is 48 hours:
+
+```text
+FDE = MTE(+48h)
+```
+
+This relationship holds when both metrics use the same
+valid forecast samples.
+
+## 5. Additional Statistical Metrics
+
+The evaluation also calculates:
+
+- Median error: the 50th percentile of prediction errors.
+- P90 error: the 90th percentile of prediction errors.
+- Per-storm average ADE.
+- Per-window prediction errors.
+
+These measurements provide additional information about
+the distribution of prediction errors.
+
+Historical P90 errors are used to construct illustrative
+uncertainty regions in the web demonstration. These regions
+should not be interpreted as independently calibrated
+probabilistic forecasts.
+
+## 6. Evaluation Procedure
+
+Each trained model produces eight predicted geographical
+positions with shape `[N, 8, 2]`.
+
+For Direct forecasting, predicted displacement vectors
+are converted into geographical coordinates relative to
+the forecast initialization position.
+
+For Recursive forecasting, geographical predictions are
+generated through eight consecutive autoregressive steps.
+
+The evaluation procedure is:
+
+1. Load the selected model checkpoint.
+2. Load the corresponding input feature setting.
+3. Generate the complete predicted trajectory.
+4. Calculate Haversine errors against ground-truth positions.
+5. Calculate MTE, ADE and FDE.
+6. Save results for further comparison and analysis.
+
+## 7. Fair Model Comparison
+
+All configurations share:
+
+- The same training, validation and test splits.
+- The same forecast initialization cases.
+- The same ground-truth trajectories.
+- The same prediction horizons.
+- The same evaluation metrics.
+
+When generating the final report, the evaluation pipeline
+checks sample identifiers, storm identifiers, checkpoint
+configurations, prediction shapes and ground-truth coordinates.
+
+These checks ensure that model comparisons use consistent
+forecast samples.
+
+The primary metrics use per-window averaging. Storms with
+longer tracks may contribute more windows and therefore have
+greater influence on the overall results.
+
+Per-storm summaries are also provided to support additional
+analysis.
+
+## 8. Movement Analysis
+
+Forecast windows are classified according to historical
+cyclone movement.
+
+| Movement Group | Classification Rule |
+|---|---|
+| Straight-moving | Maximum bearing change ≤ 30° |
+| Turning | Maximum bearing change > 30° |
+| Ambiguous | Mean historical speed < 5 km/h |
+
+The ambiguous condition takes priority over the bearing-based
+classification.
+
+The test dataset contains:
+
+| Movement Group | Number of Windows |
+|---|---:|
+| Straight-moving | 1475 |
+| Turning | 707 |
+| Ambiguous | 25 |
+| Total | 2207 |
+
+The classification only uses historical observations and does
+not use future target positions.
+
+The movement groups have different sample sizes. Therefore,
+their results should be interpreted as descriptive comparisons.
+
+## 9. Evaluation Results
+
+Transformer Direct with Setting C achieves the lowest
+test ADE and FDE among the 24 configurations.
+
+| Forecast Horizon | MTE (km) |
+|---|---:|
+| +6h | 38.91 |
+| +12h | 82.38 |
+| +18h | 132.72 |
+| +24h | 189.42 |
+| +30h | 251.35 |
+| +36h | 316.69 |
+| +42h | 385.30 |
+| +48h | 455.77 |
+
+The overall performance is:
+
+- ADE: 231.57 km
+- FDE: 455.77 km
+
+Complete evaluation results are available in:
+
+[Full Experimental Results](../experiments/figures/final_report/figure_source_metrics.csv)
+
+## 10. Error Handling
+
+The evaluator checks:
+
+- Prediction and target dimensions.
+- Invalid latitude values.
+- Non-finite geographical coordinates.
+- Duplicate sample identifiers.
+- Inconsistent sample ordering during model comparison.
+
+The metric aggregation functions support explicit validity masks
+for error arrays and report the number of contributing samples.
+
+The geographical coordinate evaluator rejects non-finite
+coordinates before calculating pairwise distances.
+
+## 11. Implementation
+
+| File | Description |
+|---|---|
+| `src/data/geometry.py` | Geodesic and Haversine calculations |
+| `src/evaluation/metrics.py` | Evaluation metric functions |
+| `src/evaluation/evaluator.py` | Evaluation interface |
+| `src/evaluation/analysis.py` | Movement classification and error analysis |
+| `src/evaluation/report_figures.py` | Final experimental figures |
+| `scripts/evaluate.py` | Checkpoint evaluation |
+| `scripts/make_report_figures.py` | Full evaluation and visualization |
+
+## 12. Reproducing the Evaluation
+
+Evaluate a trained model:
+
+```bash
+python scripts/evaluate.py --checkpoint experiments/checkpoints/transformer_direct_C_s0/best.pt --split test
+```
+
+Evaluate all 24 configurations:
+
+```bash
+python scripts/complete_exp.py
+```
+
+Generate the final report figures:
+
+```bash
+python scripts/make_report_figures.py
+```
+
+Run evaluation unit tests:
+
+```bash
+python -m pytest tests/test_metrics.py -q
+```
+
+## 13. Limitations
+
+Forecast windows from the same storm may overlap and are
+therefore statistically correlated.
+
+The full experimental comparison uses a single random seed.
+
+The evaluation measures performance on historical best-track
+observations and does not establish operational forecasting skill.
+
+Additional experiments are required to examine statistical
+significance and generalization to unseen forecasting conditions.
