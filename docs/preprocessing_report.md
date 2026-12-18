@@ -1,4 +1,4 @@
-# Preprocessing Report — Tropical Cyclone Trajectory Prediction (Task 2)
+# Preprocessing Report — Tropical Cyclone Trajectory Prediction 
 
 Config: `configs/data.yaml` · run: `python scripts/preprocess.py --config configs/data.yaml`.
 Raw file (`data/IBTrACS.WP.v04r01.nc`) was only read, never modified. No models trained.
