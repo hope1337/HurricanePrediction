@@ -79,13 +79,27 @@ def test_transformer_parameter_count():
     assert count == 51920
 
 
-def test_transformer_rejects_recursive_strategy():
-    with pytest.raises(ValueError, match="direct"):
-        build_model(
-            architecture="transformer",
-            strategy="recursive",
-            input_size=4,
-        )
+
+def test_transformer_recursive_strategy():
+    model = build_model(
+        architecture="transformer",
+        strategy="recursive",
+        input_size=4,
+        feature_config="C",
+        scaler={
+            "mean": [0.0] * 7,
+            "scale": [1.0] * 7,
+        },
+    )
+
+    model.eval()
+    x = torch.randn(4, 5, 4)
+
+    with torch.no_grad():
+        output = model.rollout(x)
+
+    assert output.shape == (4, 8, 2)
+    assert torch.isfinite(output).all()
 
 
 def test_transformer_checkpoint_loading(tmp_path):
