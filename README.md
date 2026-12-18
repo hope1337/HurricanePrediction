@@ -279,5 +279,5 @@ HurricanePrediction/
 - **Limitations:** a single random seed, track-only inputs, and post-season best-track data.
   See the report for details.
 - **Data credit:** IBTrACS v04r01, NOAA National Centers for Environmental Information.
-- **More documentation:** `docs/pipeline_guide.md` (in Vietnamese), `docs/preprocessing_report.md`,
+- **More documentation:** `docs/pipeline_guide.md`, `docs/preprocessing_report.md`,
   `docs/models.md`, `docs/evaluation.md`, `EDA/report.md` and `experiments/report.md`.
