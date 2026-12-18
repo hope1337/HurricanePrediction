@@ -1,23 +1,23 @@
-# Hurricane Track Demo — Trực quan hoá quỹ đạo bão (offline)
+# Hurricane Track Demo — Track visualisation (offline)
 
-Giao diện web một trang (Vite + React + TypeScript) trực quan hoá đường đi thực tế
-và dự báo của 7 model config-C trên 6 cơn bão thuộc tập test (2021–2024).
+A single-page web app (Vite + React + TypeScript) that visualises observed tracks
+and forecasts from 7 config-C models for 6 test-set storms (2021–2024).
 
-Stack: MapLibre GL JS (nền vector Natural Earth local, không tile online) +
+Stack: MapLibre GL JS (local Natural Earth vector basemap, no online tiles) +
 deck.gl (Path/Trips/Scatterplot/Polygon) + ECharts + Tailwind CSS + Zustand + Framer Motion.
 
-## 1. Sinh dữ liệu (bắt buộc trước khi mở)
+## 1. Generate data (required before opening)
 
-Từ thư mục gốc repo:
+From the repository root:
 
 ```bash
 python scripts/export_demo_data.py
 ```
 
-Tạo `demo/public/data/storms.json` (~535 KB): track quan sát + gió/áp suất
-(USA_WIND/USA_PRES) + dự báo 7 model theo từng thời điểm khởi tạo + sai số theo lead time.
+Creates `demo/public/data/storms.json` (~535 KB): observed track + wind/pressure
+(USA_WIND/USA_PRES) + forecasts from 7 models for each init time + error by lead time.
 
-## 2. Cài đặt & chạy (cần Node ≥ 18)
+## 2. Install and run (Node ≥ 18)
 
 ```bash
 cd demo
@@ -25,54 +25,55 @@ npm install
 npm run dev        # dev server (http://localhost:5173)
 ```
 
-Hoặc build bản tĩnh rồi chạy preview (không phụ thuộc CDN):
+Or build a static bundle and preview it (no CDN dependency):
 
 ```bash
 cd demo
 npm run build
-npm run preview    # http://localhost:5173 (cùng cổng dev — chỉ chạy một trong hai)
+npm run preview    # http://localhost:5173 (same port as dev — run only one)
 ```
 
-Mọi thứ đều chạy offline: dữ liệu (`public/data/storms.json`) và nền bản đồ
-(`public/geo/*.geojson` từ Natural Earth 110m) đều nằm trong project, không gọi CDN/tile online.
+Everything runs offline: the data (`public/data/storms.json`) and basemap
+(`public/geo/*.geojson` from Natural Earth 110m) live in the project; no CDN or online tiles.
 
-### 2b. Chạy trên server qua reverse proxy (vd. code-server `/proxy/<port>/`)
+### 2b. Running behind a reverse proxy (e.g. code-server `/proxy/<port>/`)
 
-`vite.config.ts` đã cấu hình sẵn `host: '0.0.0.0'` (listen IPv4 mọi interface),
-`allowedHosts: true` (bỏ chặn Host header của proxy) và `base: './'`.
+`vite.config.ts` already sets `host: '0.0.0.0'` (listen on all IPv4 interfaces),
+`allowedHosts: true` (bypass the proxy's Host header check), and `base: './'`.
 
-Với proxy dạng path `/proxy/5173/`, **dùng bản build tĩnh (`preview`), không dùng `dev`**:
+For a path proxy such as `/proxy/5173/`, **use the static build (`preview`), not `dev`**:
 
 ```bash
 cd demo
 npm run build
-npm run preview        # listen 0.0.0.0:5173
+npm run preview        # listens on 0.0.0.0:5173
 ```
 
-Rồi mở `https://<server>/proxy/5173/` (đúng port preview đang chạy).
-`preview.port` đặt bằng 5173 để khớp URL `/proxy/5173/`; nếu đổi port, đổi cả port trong URL
-(vd. preview cổng 4173 → `/proxy/4173/`).
+Then open `https://<server>/proxy/5173/` (the port preview is running on).
+`preview.port` is set to 5173 to match the existing `/proxy/5173/` URL; if you change the
+port, change it in the URL too (e.g. preview on port 4173 → `/proxy/4173/`).
 
-Vì sao không dùng `npm run dev` qua proxy này: route `/proxy/<port>/` của code-server
-**strip** tiền tố `/proxy/<port>` trước khi chuyển tiếp, trong khi dev server của Vite
-sinh đường dẫn **tuyệt đối** (`/@vite/client`, `/src/main.tsx`) → trình duyệt request
-vào gốc domain, proxy không định tuyến → 404. Bản build tĩnh dùng đường dẫn **tương đối**
-(`./assets/...`, `./data/...`) nên hoạt động đúng dưới mọi path con.
-Dev (`npm run dev`, cổng 5173) vẫn dùng tốt khi mở trực tiếp trên máy: `http://localhost:5173`.
+Why not `npm run dev` behind this proxy: code-server's `/proxy/<port>/` route **strips**
+the `/proxy/<port>` prefix before forwarding, while Vite's dev server emits **absolute**
+paths (`/@vite/client`, `/src/main.tsx`) → the browser requests them at the domain root,
+the proxy does not route them → 404. The static build uses **relative** paths
+(`./assets/...`, `./data/...`), so it works under any sub-path.
+Dev (`npm run dev`, port 5173) still works when opened directly on the machine:
+`http://localhost:5173`.
 
-## 3. Các chức năng
+## 3. Features
 
-- Bản đồ nền tối, tự zoom theo cơn bão đang chọn.
-- Đường đi thực tế (nét liền, tô màu theo gió 1-phút, thang Saffir–Simpson).
-- Dự báo từng model (nét đứt, màu riêng) + vùng bất định P90 theo lead time.
-- Thanh trượt thời gian + play/pause (TripsLayer với vệt đuôi mờ dần).
-- Chọn thời điểm khởi tạo dự báo bằng dropdown.
-- Sidebar: chọn bão, bật/tắt model, thẻ gió/áp suất/cấp bão.
-- Biểu đồ sai số (ECharts) — click điểm để nối vị trí dự báo ↔ thực tế trên bản đồ.
-- Bảng so sánh model (ADE/FDE/+6h/+24h/+48h), hai chú giải cường độ.
+- Dark basemap that auto-zooms to the selected storm.
+- Observed track (solid line, coloured by 1-minute wind, Saffir–Simpson scale).
+- Forecasts from each model (dashed lines, distinct colours) + P90 uncertainty cone by lead time.
+- Time slider + play/pause (TripsLayer with a fading trail).
+- Forecast init time picker (dropdown).
+- Sidebar: storm selector, model toggles, wind/pressure/category card.
+- Error chart (ECharts) — click a point to link forecast ↔ observed positions on the map.
+- Model comparison table (ADE/FDE/+6h/+24h/+48h), two intensity legends.
 
-## 4. Ghi chú
+## 4. Notes
 
-- Horizon dự báo tối đa 48h (8 bước × 6h) — không có 72h.
-- Gió/áp suất lấy từ JTWC (`USA_WIND`/`USA_PRES`), độ phủ tốt nhất ở khu vực Tây Bắc TBD.
-- Các checkpoint A/B (ablation) không được đưa vào demo mặc định.
+- Maximum forecast horizon is 48h (8 steps × 6h) — there is no 72h.
+- Wind/pressure come from JTWC (`USA_WIND`/`USA_PRES`); best coverage in the Western North Pacific.
+- A/B ablation checkpoints are not included in the default demo.

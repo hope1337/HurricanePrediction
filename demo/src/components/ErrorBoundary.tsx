@@ -28,9 +28,9 @@ export class ErrorBoundary extends Component<Props, State> {
       return (
         <div className="flex h-full w-full items-center justify-center bg-[#0a0e1a] px-6 text-slate-300">
           <div className="max-w-lg text-center">
-            <div className="mb-2 text-lg font-semibold text-red-400">Có lỗi khi hiển thị</div>
+            <div className="mb-2 text-lg font-semibold text-red-400">Something went wrong</div>
             <p className="mb-2 text-sm text-slate-400">
-              Tải lại trang. Nếu vẫn lỗi, thử trình duyệt khác (cần hỗ trợ WebGL).
+              Reload the page. If the problem persists, try a different browser (WebGL support is required).
             </p>
             <pre className="mt-2 max-h-40 overflow-auto rounded bg-[#161e31] p-3 text-left text-xs text-slate-400">
               {String(this.state.error?.message ?? this.state.error)}

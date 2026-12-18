@@ -46,7 +46,7 @@ export function TimeControls() {
           <button
             onClick={() => setPlaying(!playing)}
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sky-500 text-base text-white transition hover:bg-sky-400 active:scale-95"
-            title={playing ? 'Tạm dừng' : 'Phát'}
+            title={playing ? 'Pause' : 'Play'}
           >
             {playing ? '❚❚' : '▶'}
           </button>
@@ -63,7 +63,7 @@ export function TimeControls() {
           </div>
         </div>
         <div className="mt-2.5 flex items-center gap-2 text-xs text-slate-400">
-          <span className="shrink-0">Khởi tạo dự báo:</span>
+          <span className="shrink-0">Forecast init:</span>
           <select
             value={initTime}
             onChange={(e) => setInitTime(e.target.value)}
@@ -78,7 +78,7 @@ export function TimeControls() {
         </div>
         {outOfHorizon && (
           <div className="mt-1.5 rounded bg-amber-500/10 px-2 py-1 text-[11px] text-amber-300">
-            ⚠ Thời điểm hiện tại ngoài phạm vi dự báo 48h tính từ mốc khởi tạo
+            ⚠ Current time is outside the 48h forecast window from the init time
           </div>
         )}
       </div>

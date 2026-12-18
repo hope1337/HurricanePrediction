@@ -8,22 +8,22 @@ export interface Category {
 
 // Saffir–Simpson hurricane wind scale (1-minute sustained, knots).
 export const SAFFIR_SIMPSON: Category[] = [
-  { key: 'TD', label: 'Áp thấp nhiệt đới', minKt: 0, maxKt: 34, color: '#8b98a8' },
-  { key: 'TS', label: 'Bão nhiệt đới', minKt: 34, maxKt: 64, color: '#22d3ee' },
-  { key: 'C1', label: 'Cấp 1', minKt: 64, maxKt: 83, color: '#4ade80' },
-  { key: 'C2', label: 'Cấp 2', minKt: 83, maxKt: 96, color: '#facc15' },
-  { key: 'C3', label: 'Cấp 3', minKt: 96, maxKt: 113, color: '#fb923c' },
-  { key: 'C4', label: 'Cấp 4', minKt: 113, maxKt: 137, color: '#f87171' },
-  { key: 'C5', label: 'Cấp 5', minKt: 137, maxKt: Infinity, color: '#e879f9' },
+  { key: 'TD', label: 'Tropical Depression', minKt: 0, maxKt: 34, color: '#8b98a8' },
+  { key: 'TS', label: 'Tropical Storm', minKt: 34, maxKt: 64, color: '#22d3ee' },
+  { key: 'C1', label: 'Category 1', minKt: 64, maxKt: 83, color: '#4ade80' },
+  { key: 'C2', label: 'Category 2', minKt: 83, maxKt: 96, color: '#facc15' },
+  { key: 'C3', label: 'Category 3', minKt: 96, maxKt: 113, color: '#fb923c' },
+  { key: 'C4', label: 'Category 4', minKt: 113, maxKt: 137, color: '#f87171' },
+  { key: 'C5', label: 'Category 5', minKt: 137, maxKt: Infinity, color: '#e879f9' },
 ]
 
 // Western-Pacific typhoon scale (TD / TS / STS / TY / Super TY).
 export const TYPHOON_SCALE: Category[] = [
-  { key: 'TD', label: 'TD — Áp thấp nhiệt đới', minKt: 0, maxKt: 34, color: '#8b98a8' },
-  { key: 'TS', label: 'TS — Bão nhiệt đới', minKt: 34, maxKt: 48, color: '#22d3ee' },
-  { key: 'STS', label: 'STS — Bão nhiệt đới dữ dội', minKt: 48, maxKt: 64, color: '#34d399' },
-  { key: 'TY', label: 'TY — Bão cuồng phong', minKt: 64, maxKt: 130, color: '#fbbf24' },
-  { key: 'STY', label: 'Super TY — Siêu bão', minKt: 130, maxKt: Infinity, color: '#e879f9' },
+  { key: 'TD', label: 'TD — Tropical Depression', minKt: 0, maxKt: 34, color: '#8b98a8' },
+  { key: 'TS', label: 'TS — Tropical Storm', minKt: 34, maxKt: 48, color: '#22d3ee' },
+  { key: 'STS', label: 'STS — Severe Tropical Storm', minKt: 48, maxKt: 64, color: '#34d399' },
+  { key: 'TY', label: 'TY — Typhoon', minKt: 64, maxKt: 130, color: '#fbbf24' },
+  { key: 'STY', label: 'Super TY — Super Typhoon', minKt: 130, maxKt: Infinity, color: '#e879f9' },
 ]
 
 export function categoryFor(

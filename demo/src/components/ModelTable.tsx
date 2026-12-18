@@ -59,7 +59,7 @@ export function ModelTable() {
         </tbody>
       </table>
       <p className="mt-1.5 text-[11px] leading-snug text-slate-500">
-        Sai số trung bình (km) trên toàn tập test 2021–2024. Giá trị xanh = tốt nhất.
+        Mean error (km) across the 2021–2024 test set. Green = best.
       </p>
     </div>
   )

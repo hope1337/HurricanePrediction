@@ -27,8 +27,8 @@ function ScaleLegend({ title, items }: { title: string; items: Category[] }) {
 export function Legend() {
   return (
     <div className="absolute left-3 top-3 z-10 hidden max-w-[300px] space-y-3 rounded-xl border border-[#24304a] bg-[#111726]/85 p-3 backdrop-blur sm:block">
-      <ScaleLegend title="Saffir–Simpson · gió 1 phút" items={SAFFIR_SIMPSON} />
-      <ScaleLegend title="Cấp bão Tây Bắc TBD" items={TYPHOON_SCALE} />
+      <ScaleLegend title="Saffir–Simpson · 1-min wind" items={SAFFIR_SIMPSON} />
+      <ScaleLegend title="Western North Pacific categories" items={TYPHOON_SCALE} />
     </div>
   )
 }

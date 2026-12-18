@@ -171,7 +171,7 @@ export function MapView() {
     // Surface any style/source load error in the UI instead of failing silently.
     const onError = (ev: any) => {
       const err = ev?.error ?? ev
-      const msg = err?.message || (typeof err === 'string' ? err : 'Lỗi tải bản đồ')
+      const msg = err?.message || (typeof err === 'string' ? err : 'Failed to load map')
       console.error('[map error]', err)
       setMapError(msg)
     }
@@ -231,8 +231,8 @@ export function MapView() {
         return {
           html: `<div style="font-family:inherit">
             <div style="color:${color};font-weight:600;margin-bottom:2px">${object.model.replace(/_C_s0/g, '').replace(/_/g, ' ')}</div>
-            <div>Dự báo +${object.hours}h</div>
-            <div>Sai số <b>${object.error}</b> km</div>
+            <div>Forecast +${object.hours}h</div>
+            <div>Error <b>${object.error}</b> km</div>
           </div>`,
           style: {
             backgroundColor: 'rgba(17,23,38,0.95)',
@@ -270,7 +270,7 @@ export function MapView() {
       <div ref={containerRef} style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }} />
       {mapError && (
         <div className="absolute inset-x-2 top-2 z-30 rounded-md border border-red-500/40 bg-red-500/15 px-3 py-2 text-xs text-red-200">
-          Bản đồ gặp lỗi: {mapError}
+          Map error: {mapError}
         </div>
       )}
     </>

@@ -46,7 +46,7 @@ function InfoCard({ storm, timeIndex, initTime }: { storm: Storm; timeIndex: num
       </div>
       {outOfHorizon && (
         <div className="mt-1.5 rounded bg-amber-500/10 px-2 py-1 text-[11px] text-amber-300">
-          Ngoài phạm vi dự báo 48h
+          Outside the 48h forecast window
         </div>
       )}
       <div className="mt-2 flex items-end gap-4">
@@ -63,17 +63,17 @@ function InfoCard({ storm, timeIndex, initTime }: { storm: Storm; timeIndex: num
               <div className="mt-0.5 text-xs text-slate-500">{windKmh} km/h</div>
             </>
           ) : (
-            <div className="text-sm text-slate-500">Gió: Không có dữ liệu</div>
+            <div className="text-sm text-slate-500">Wind: No data</div>
           )}
         </div>
         <div className="pb-0.5">
           {o.pressure != null ? (
             <>
               <div className="text-sm font-semibold text-slate-200">{o.pressure} mb</div>
-              <div className="text-xs text-slate-500">Áp suất</div>
+              <div className="text-xs text-slate-500">Pressure</div>
             </>
           ) : (
-            <div className="text-xs text-slate-500">Áp suất: Không có dữ liệu</div>
+            <div className="text-xs text-slate-500">Pressure: No data</div>
           )}
         </div>
       </div>
@@ -114,7 +114,7 @@ export function Sidebar() {
 
   return (
     <div className="pb-6">
-      <Section title="Cơn bão">
+      <Section title="Storm">
         <select
           value={stormId}
           onChange={(e) => setStormId(e.target.value)}
@@ -128,25 +128,25 @@ export function Sidebar() {
         </select>
       </Section>
 
-      <Section title="Tại thời điểm hiện tại">
+      <Section title="Current time">
         <InfoCard storm={storm} timeIndex={timeIndex} initTime={initTime} />
       </Section>
 
       <Section
-        title="Model dự báo"
+        title="Forecast models"
         action={
           <div className="flex gap-1">
             <button
               onClick={() => setAllModels(true)}
               className="rounded px-1.5 py-0.5 text-[10px] text-slate-400 hover:bg-[#161e31] hover:text-slate-200"
             >
-              Bật hết
+              All on
             </button>
             <button
               onClick={() => setAllModels(false)}
               className="rounded px-1.5 py-0.5 text-[10px] text-slate-400 hover:bg-[#161e31] hover:text-slate-200"
             >
-              Tắt hết
+              All off
             </button>
           </div>
         }
@@ -176,14 +176,14 @@ export function Sidebar() {
         </div>
       </Section>
 
-      <Section title="Sai số vị trí theo lead time">
+      <Section title="Position error by lead time">
         <p className="mb-2 text-[11px] leading-snug text-slate-500">
-          Click một điểm để nối vị trí dự báo ↔ thực tế trên bản đồ.
+          Click a point to link its forecast and observed positions on the map.
         </p>
         <ErrorChart />
       </Section>
 
-      <Section title="So sánh model">
+      <Section title="Model comparison">
         <ModelTable />
       </Section>
     </div>

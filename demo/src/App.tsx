@@ -12,7 +12,7 @@ function Loading() {
     <div className="flex h-full w-full items-center justify-center bg-[#0a0e1a] text-slate-300">
       <div className="text-center">
         <div className="mx-auto mb-3 h-8 w-8 animate-spin rounded-full border-2 border-sky-400 border-t-transparent" />
-        Đang tải dữ liệu…
+        Loading data…
       </div>
     </div>
   )
@@ -22,10 +22,10 @@ function ErrorScreen({ msg }: { msg: string | null }) {
   return (
     <div className="flex h-full w-full items-center justify-center bg-[#0a0e1a] px-6 text-slate-300">
       <div className="max-w-md text-center">
-        <div className="mb-2 text-lg font-semibold text-red-400">Không tải được dữ liệu</div>
+        <div className="mb-2 text-lg font-semibold text-red-400">Failed to load data</div>
         <p className="text-sm text-slate-400">
-          Hãy chạy <code className="rounded bg-[#161e31] px-1">python scripts/export_demo_data.py</code>{' '}
-          rồi build lại. ({msg ?? 'lỗi không xác định'})
+          Run <code className="rounded bg-[#161e31] px-1">python scripts/export_demo_data.py</code>{' '}
+          and rebuild. ({msg ?? 'unknown error'})
         </p>
       </div>
     </div>
@@ -58,9 +58,9 @@ export default function App() {
           ☰
         </button>
         <div className="flex min-w-0 items-baseline gap-2">
-          <h1 className="text-sm font-bold text-slate-100">Dự báo quỹ đạo bão</h1>
+          <h1 className="text-sm font-bold text-slate-100">Hurricane Track Forecast</h1>
           <span className="hidden text-xs text-slate-500 sm:inline">
-            Tây Bắc Thái Bình Dương · IBTrACS
+            Western North Pacific · IBTrACS
           </span>
         </div>
         {storm && (
